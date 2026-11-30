@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rally Connect Input CSV Maker Lite
+Comment=Build and validate Rally Connect input CSV files
+Exec=/opt/rally-connect-input-csv-maker-lite/rally-connect-input-csv-maker-lite
+Icon=rally-connect-input-csv-maker-lite
+Terminal=false
+Categories=Office;Utility;
+StartupNotify=true

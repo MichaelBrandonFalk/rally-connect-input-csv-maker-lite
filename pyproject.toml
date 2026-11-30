@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rally-connect-input-csv-maker-lite"
+version = "1.0.0"
+description = "Map mixed metadata sources into a Rally Connect input workbook and CSV."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "openpyxl>=3.1.0"
+]
+
+[project.scripts]
+rally-connect-lite = "rally_connect_input_csv_maker.cli:main"
+rally-connect-lite-app = "rally_connect_input_csv_maker.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rally_connect_input_csv_maker = ["assets/*.png", "templates/*.xlsx"]

@@ -1,0 +1,10 @@
+Package: rally-connect-input-csv-maker-lite
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Installed-Size: @INSTALLED_SIZE@
+Maintainer: Michael Brandon Falk
+Depends: libc6 (>= 2.35), libfontconfig1, libx11-6, libxext6, libxft2, libxrender1
+Description: Build Rally Connect input CSV files from metadata sources
+ Maps WhatsOn and optional metadata sources into Rally Connect workbooks and CSVs.
