@@ -29,12 +29,13 @@ def main() -> int:
 
     required_suffixes = (
         Path("rally_connect_input_csv_maker/templates/rally_connect_input_template.xlsx"),
-        Path("rally_connect_input_csv_maker/knowledge_base/connector_metadata.json"),
-        Path("rally_connect_input_csv_maker/knowledge_base/cvp_metadata.json"),
         Path("rally_connect_input_csv_maker/assets/rally_connect_input_csv_maker_icon.png"),
     )
     bundle_files = [path for path in bundle_path.rglob("*") if path.is_file()]
     relative_files = {path.relative_to(bundle_path) for path in bundle_files}
+    if any('knowledge_base' in path.parts for path in relative_files):
+        print('Lite must not contain knowledge-base databases.', file=sys.stderr)
+        return 1
     missing = [suffix for suffix in required_suffixes if not any(path.parts[-len(suffix.parts):] == suffix.parts for path in relative_files)]
     if missing:
         print("Bundled data files are missing:", file=sys.stderr)

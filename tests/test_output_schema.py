@@ -54,6 +54,7 @@ class OutputSchemaTests(TestCase):
             worksheet = output["Template"]
             headers = [worksheet.cell(1, column).value for column in range(1, worksheet.max_column + 1)]
             values = [worksheet.cell(3, column).value for column in range(1, worksheet.max_column + 1)]
+            output.close()
 
         self.assertEqual(headers, ["assetNameSDVI", "titleVod"])
         self.assertEqual(values, ["Asset01", "Title 01"])

@@ -20,6 +20,7 @@ $Python = Join-Path $Venv "Scripts/python.exe"
 $PyInstaller = Join-Path $Venv "Scripts/pyinstaller.exe"
 & $Python -m pip install --disable-pip-version-check -e $Root "pyinstaller>=6,<7"
 & $Python -m unittest discover -s (Join-Path $Root "tests")
+if ($LASTEXITCODE -ne 0) { throw "Unit tests failed" }
 & $PyInstaller --clean --noconfirm --workpath $PyInstallerWork --distpath (Join-Path $Root "dist") (Join-Path $Root "rally_connect_input_csv_maker_desktop.spec")
 
 $Executable = Join-Path $AppPath "rally-connect-input-csv-maker-lite.exe"

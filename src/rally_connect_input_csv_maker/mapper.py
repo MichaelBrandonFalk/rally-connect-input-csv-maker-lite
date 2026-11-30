@@ -114,6 +114,7 @@ def extract_template_fields(template_path: Path, sheet_name: str = TEMPLATE_SHEE
         occurrence = counts[header]
         key = header if occurrence == 1 else f"{header}__{occurrence}"
         fields.append(TargetField(key=key, header=header, column_index=column_index, occurrence=occurrence))
+    workbook.close()
     return fields
 
 

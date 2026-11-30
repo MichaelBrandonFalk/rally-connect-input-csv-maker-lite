@@ -693,6 +693,7 @@ def _read_avails_records(path: Path) -> list[dict[str, Any]]:
             record["_source_row"] = offset
             record["_avails_sheet_type"] = _sheet_type_from_name(name) or _avails_record_type(record)
             records.append(record)
+    workbook.close()
     return records
 
 

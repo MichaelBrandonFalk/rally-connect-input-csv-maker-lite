@@ -95,6 +95,7 @@ def _read_excel(path: Path, sheet_name: str | None = None) -> list[dict[str, Any
             record["_source_sheet"] = name
             record["_source_row"] = offset
             records.append(record)
+    workbook.close()
     return records
 
 
@@ -114,6 +115,7 @@ def _read_excel_headers(path: Path, sheet_name: str | None = None) -> list[str]:
         if header_index is None:
             continue
         headers.extend(_dedupe_headers(rows[header_index]))
+    workbook.close()
     return _unique_headers(headers)
 
 

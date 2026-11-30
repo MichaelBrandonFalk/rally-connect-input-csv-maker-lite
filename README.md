@@ -1,7 +1,9 @@
 # Rally Connect Input CSV Maker Lite
 
-Version 1.0.0. A separate desktop app derived from Rally Connect Input CSV Maker.
+Version 1.1.0. A separate desktop app derived from Rally Connect Input CSV Maker.
 The original app and repository are unchanged.
+
+V1.1 fixes native packaging verification and workbook file locks found during initial cross-platform testing. V1.0 is preserved locally.
 
 ## Workflow
 
