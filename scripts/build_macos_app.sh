@@ -44,6 +44,7 @@ rm -rf "$BUILD_ROOT" "$APP_PATH" "$ROOT_DIR/dist/$APP_NAME"
 mkdir -p "$BUILD_ROOT" "$ROOT_DIR/dist"
 
 "$BASE_PYTHON" -m venv "$VENV_DIR"
+"$BASE_PYTHON" "$ROOT_DIR/scripts/release_metadata.py"
 "$VENV_DIR/bin/python" -m pip install -e "$ROOT_DIR" "pyinstaller>=6,<7"
 
 "$VENV_DIR/bin/pyinstaller" \
@@ -58,10 +59,12 @@ if [[ ! -d "$APP_PATH" ]]; then
   exit 1
 fi
 
+cp "$ROOT_DIR/build/release-metadata/app-version.json" "$APP_PATH/Contents/MacOS/app-version.json"
 codesign --force --deep --sign - "$APP_PATH"
 codesign --verify --deep --strict --verbose=4 "$APP_PATH"
 
 "$VENV_DIR/bin/python" "$VERIFY_SCRIPT" "$APP_PATH"
+"$VENV_DIR/bin/python" "$ROOT_DIR/scripts/verify_release_metadata.py" "$APP_PATH"
 
 if [[ "${RUN_APP_SMOKE_TEST:-0}" == "1" ]]; then
   RALLY_CONNECT_SMOKE_TEST=1 "$APP_PATH/Contents/MacOS/rally-connect-input-csv-maker-lite"

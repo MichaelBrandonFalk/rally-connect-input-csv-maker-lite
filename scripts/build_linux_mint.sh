@@ -19,6 +19,7 @@ rm -rf "$BUILD_ROOT" "$APP_PATH"
 mkdir -p "$BUILD_ROOT" "$PACKAGE_DIR"
 
 python3 -m venv "$VENV_DIR"
+python3 "$ROOT_DIR/scripts/release_metadata.py"
 "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check -e "$ROOT_DIR" "pyinstaller>=6,<7"
 "$VENV_DIR/bin/python" -m unittest discover -s "$ROOT_DIR/tests"
 "$VENV_DIR/bin/pyinstaller" \
@@ -28,6 +29,8 @@ python3 -m venv "$VENV_DIR"
   --distpath "$ROOT_DIR/dist" \
   "$ROOT_DIR/rally_connect_input_csv_maker_desktop.spec"
 
+cp "$ROOT_DIR/build/release-metadata/app-version.json" "$APP_PATH/app-version.json"
+"$VENV_DIR/bin/python" "$ROOT_DIR/scripts/verify_release_metadata.py" "$APP_PATH"
 RALLY_CONNECT_SMOKE_TEST=1 "$APP_PATH/rally-connect-input-csv-maker-lite"
 xvfb-run -a env RALLY_CONNECT_GUI_SMOKE_TEST=1 "$APP_PATH/rally-connect-input-csv-maker-lite"
 "$VENV_DIR/bin/python" "$ROOT_DIR/scripts/verify_desktop_bundle.py" "$APP_PATH" "rally-connect-input-csv-maker-lite"
@@ -53,11 +56,14 @@ sed \
 cp "$ROOT_DIR/packaging/rally-connect-input-csv-maker-lite.desktop" "$DEB_ROOT/usr/share/applications/"
 chmod 755 "$DEB_ROOT/DEBIAN" "$INSTALL_DIR/rally-connect-input-csv-maker-lite"
 dpkg-deb --build --root-owner-group "$DEB_ROOT" "$DEB_PATH"
+test "$(dpkg-deb -f "$DEB_PATH" Package)" = "rally-connect-input-csv-maker-lite"
+test "$(dpkg-deb -f "$DEB_PATH" Version)" = "$VERSION"
 
 EXTRACTED_DEB="$BUILD_ROOT/extracted-deb"
 dpkg-deb --info "$DEB_PATH"
 dpkg-deb --contents "$DEB_PATH" >/dev/null
 dpkg-deb --extract "$DEB_PATH" "$EXTRACTED_DEB"
+"$VENV_DIR/bin/python" "$ROOT_DIR/scripts/verify_release_metadata.py" "$EXTRACTED_DEB/opt/rally-connect-input-csv-maker-lite"
 RALLY_CONNECT_SMOKE_TEST=1 "$EXTRACTED_DEB/opt/rally-connect-input-csv-maker-lite/rally-connect-input-csv-maker-lite"
 xvfb-run -a env RALLY_CONNECT_GUI_SMOKE_TEST=1 \
   "$EXTRACTED_DEB/opt/rally-connect-input-csv-maker-lite/rally-connect-input-csv-maker-lite"

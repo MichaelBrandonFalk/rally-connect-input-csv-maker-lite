@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 import sys
+import runpy
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files
@@ -11,6 +12,7 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 VERSION_LABEL = ".".join(VERSION.split(".")[:2])
 APP_NAME = f"Rally Connect Input CSV Maker Lite V{VERSION_LABEL}"
 ICON_PATH = ROOT / "assets" / "rally_connect_input_csv_maker_icon.ico"
+metadata_dir = runpy.run_path(str(ROOT / "scripts/release_metadata.py"))["prepare"]()
 
 datas = collect_data_files("rally_connect_input_csv_maker")
 
@@ -40,6 +42,7 @@ exe = EXE(
     strip=False,
     upx=False,
     console=False,
+    version=str(metadata_dir / "windows-version.txt") if sys.platform == "win32" else None,
     disable_windowed_traceback=False,
     icon=str(ICON_PATH) if sys.platform == "win32" else None,
 )

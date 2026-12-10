@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 from pathlib import Path
+import runpy
 
 from PyInstaller.utils.hooks import collect_data_files
 
@@ -10,7 +11,9 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 VERSION_LABEL = ".".join(VERSION.split(".")[:2])
 DISPLAY_VERSION = f"V{VERSION_LABEL}"
 APP_NAME = f"Rally Connect Input CSV Maker Lite {DISPLAY_VERSION}"
-BUNDLE_ID = f"com.michaelbrandonfalk.rally-connect-input-csv-maker-lite.v{VERSION_LABEL.replace('.', '-')}"
+release = runpy.run_path(str(ROOT / "scripts/release_metadata.py"))
+metadata_dir = release["prepare"]()
+BUNDLE_ID = release["BUNDLE_ID"]
 ICON_PATH = ROOT / "assets" / "rally_connect_input_csv_maker_icon.icns"
 
 datas = collect_data_files("rally_connect_input_csv_maker")

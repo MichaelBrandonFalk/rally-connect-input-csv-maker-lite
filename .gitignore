@@ -1,4 +1,5 @@
 .DS_Store
+src/rally_connect_input_csv_maker/_version.txt
 __pycache__/
 *.py[cod]
 .Python
