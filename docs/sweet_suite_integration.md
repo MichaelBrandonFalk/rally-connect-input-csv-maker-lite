@@ -2,7 +2,7 @@
 
 - appId: `rally-connect-input-csv-maker-lite-downloads`
 - Manifest: https://michaelbrandonfalk.github.io/rally-connect-input-csv-maker-lite-downloads/sweet-suite-release.json
-- Canonical version: `VERSION`, currently `1.3.0` (macOS). Windows/Linux remain `1.2.0`.
+- Canonical version: `VERSION`, currently `1.3.0` for all platforms.
 - Edition name: `Rally Connect Input CSV Maker Lite`. Main Rally and mapping files are excluded.
 
 ## Package Identities
@@ -14,12 +14,12 @@ Legacy aliases are the V1.1 ID/display name, and the local V1.0 ID ending `.v1-0
 with display name `Rally Connect Input CSV Maker Lite V1.0`.
 
 Windows retains `rally-connect-input-csv-maker-lite.exe`. Its ProductName and
-FileDescription are `Rally Connect Input CSV Maker Lite`; ProductVersion is `1.2.0`.
+FileDescription are `Rally Connect Input CSV Maker Lite`; ProductVersion is `1.3.0`.
 It is a portable ZIP, not an installer: no MSI identity or uninstall-registry entry
 exists, so DisplayName/DisplayVersion registry values do not apply. The legacy V1.1
 portable folder name is `Rally Connect Input CSV Maker Lite V1.1 Windows x64`.
 
-Linux retains DEB Package `rally-connect-input-csv-maker-lite`, with Version `1.2.0`,
+Linux retains DEB Package `rally-connect-input-csv-maker-lite`, with Version `1.3.0`,
 amd64. Desktop name is `Rally Connect Input CSV Maker Lite`.
 
 ## Portable Version Detection
@@ -27,8 +27,8 @@ amd64. Desktop name is `Rally Connect Input CSV Maker Lite`.
 `app-version.json` contains `appId` and full `version` beside the executable:
 
 - Mac ZIP: `Rally Connect Input CSV Maker Lite V1.3.app/Contents/MacOS/`.
-- Windows ZIP: `Rally Connect Input CSV Maker Lite V1.2 Windows x64/app/`.
-- Linux TAR.GZ: `Rally Connect Input CSV Maker Lite V1.2 Linux x64/app/`.
+- Windows ZIP: `Rally Connect Input CSV Maker Lite V1.3 Windows x64/app/`.
+- Linux TAR.GZ: `Rally Connect Input CSV Maker Lite V1.3 Linux x64/app/`.
 - Installed DEB: `/opt/rally-connect-input-csv-maker-lite/`.
 
 Mac versions are detectable via plist; Windows V1.2 via PE ProductVersion or sidecar;
