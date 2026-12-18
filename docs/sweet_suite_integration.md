@@ -56,5 +56,6 @@ retain prior verified platform records if platforms release independently.
 For a Mac-only release, add `--os macos`; the generator reverifies and retains the
 existing Windows/Linux records rather than assigning them the new Mac version.
 
-The checked Sweet Suite catalog has no Lite entry yet. This integration prepares its
-metadata/manifest only; catalog registration and the reader belong to Sweet Suite.
+The checked Sweet Suite catalog lists Lite under the appId above for Mac, Windows,
+and Linux. This integration publishes package metadata and the release manifest;
+the catalog and manifest reader remain maintained in Sweet Suite's own repository.
