@@ -1,7 +1,13 @@
 # Rally Connect Input CSV Maker Lite
 
-Version 1.2.0. A separate desktop app derived from Rally Connect Input CSV Maker.
+Version 1.3.0. A separate desktop app derived from Rally Connect Input CSV Maker.
 The original app and repository are unchanged.
+
+V1.3 fixes Smart Sheet matching for season-prefixed WhatsOn episode numbers at episode 100
+and above. An exact S<season>E<episode> reference confirms decoding (1100 -> 100 for S01E100).
+Plain episode numbers confirmed by that reference remain unchanged; contradictions are not guessed.
+The in-app mapping guide documents this transform. This release prioritizes macOS;
+Windows and Linux downloads remain at V1.2.
 
 V1.2 adds Sweet Suite installed-version metadata and a verified public release manifest.
 `VERSION` is canonical. See [Sweet Suite integration](docs/sweet_suite_integration.md).

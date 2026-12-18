@@ -2,14 +2,14 @@
 
 - appId: `rally-connect-input-csv-maker-lite-downloads`
 - Manifest: https://michaelbrandonfalk.github.io/rally-connect-input-csv-maker-lite-downloads/sweet-suite-release.json
-- Canonical version: `VERSION`, currently `1.2.0`.
+- Canonical version: `VERSION`, currently `1.3.0` (macOS). Windows/Linux remain `1.2.0`.
 - Edition name: `Rally Connect Input CSV Maker Lite`. Main Rally and mapping files are excluded.
 
 ## Package Identities
 
 macOS retains `com.michaelbrandonfalk.rally-connect-input-csv-maker-lite.v1-1` as its
 stable bundle ID going forward. CFBundleShortVersionString/CFBundleVersion use the
-canonical full version. Current display name is `Rally Connect Input CSV Maker Lite V1.2`.
+canonical full version. Current display name is `Rally Connect Input CSV Maker Lite V1.3`.
 Legacy aliases are the V1.1 ID/display name, and the local V1.0 ID ending `.v1-0`
 with display name `Rally Connect Input CSV Maker Lite V1.0`.
 
@@ -26,7 +26,7 @@ amd64. Desktop name is `Rally Connect Input CSV Maker Lite`.
 
 `app-version.json` contains `appId` and full `version` beside the executable:
 
-- Mac ZIP: `Rally Connect Input CSV Maker Lite V1.2.app/Contents/MacOS/`.
+- Mac ZIP: `Rally Connect Input CSV Maker Lite V1.3.app/Contents/MacOS/`.
 - Windows ZIP: `Rally Connect Input CSV Maker Lite V1.2 Windows x64/app/`.
 - Linux TAR.GZ: `Rally Connect Input CSV Maker Lite V1.2 Linux x64/app/`.
 - Installed DEB: `/opt/rally-connect-input-csv-maker-lite/`.
@@ -53,6 +53,8 @@ The generator reads the final public files in full and compares SHA-256 with the
 artifacts before creating schemaVersion 1 JSON. Commit/push the manifest in the Lite
 downloads repository and verify the live root URL. Each record has its own version;
 retain prior verified platform records if platforms release independently.
+For a Mac-only release, add `--os macos`; the generator reverifies and retains the
+existing Windows/Linux records rather than assigning them the new Mac version.
 
 The checked Sweet Suite catalog has no Lite entry yet. This integration prepares its
 metadata/manifest only; catalog registration and the reader belong to Sweet Suite.

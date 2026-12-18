@@ -162,6 +162,11 @@ def map_records(
                 value = _default_for(field, rules)
             row[field.key] = _format_value(field.header, value)
 
+        episode_field = field_by_header.get("episodeAirOrder")
+        if episode_field:
+            reference = _lookup_value(TargetField("assetNameSDVI", "assetNameSDVI", 0), normalized_record, rules)
+            row[episode_field.key] = _normalize_episode_air_order(row.get(episode_field.key), reference)
+
         _capture_whatson_avails_alid_values(row, normalized_record)
         _apply_computed_values(row, field_by_header, normalized_record)
         mapped_rows.append(row)
@@ -626,8 +631,6 @@ def _format_value(header: str, value: Any) -> Any:
 
     if header in {"seasonNumber", "episodeAirOrder", "actorOrder1", "actorOrder2", "actorOrder3", "actorOrder4"}:
         number_value = _to_int_if_possible(value)
-        if header == "episodeAirOrder":
-            return _normalize_episode_air_order(number_value)
         return number_value
     if header == "premiereDate":
         return normalize_premiere_date(value)
@@ -867,7 +870,18 @@ def _to_int_if_possible(value: Any) -> Any:
     return value
 
 
-def _normalize_episode_air_order(value: Any) -> Any:
+def _normalize_episode_air_order(value: Any, reference: Any = None) -> Any:
+    match = re.search(r"S(\d+)E(\d+)$", str(reference or "").strip(), re.IGNORECASE)
+    if match:
+        season, episode = (int(part) for part in match.groups())
+        # Decode season-prefixed WhatsOn numbers only when the reference confirms them.
+        encoded_values = {
+            int(f"{season}{episode}"),
+            int(f"{season}{episode:02d}"),
+        }
+        if isinstance(value, int) and (value == episode or value in encoded_values):
+            return episode
+        return value
     if isinstance(value, int) and 100 <= value <= 999 and value % 100:
         return value % 100
     return value

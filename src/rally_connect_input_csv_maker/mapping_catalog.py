@@ -419,7 +419,11 @@ def _transform_details(field: str) -> str:
     if field == "episodeAirOrder":
         return (
             "Uses WhatsOn Episode # first and Product code as its fallback. Converts numeric-looking values "
-            "to a normalized episode order; blank episode values warn."
+            "to an integer. When External reference ends in S<season>E<episode>, preserves a plain episode "
+            "number or removes a season prefix only if the reference confirms the exact episode, including "
+            "episodes 100 and above (S01E100 with 1100 becomes 100). Contradictory numbers are not guessed. "
+            "Without that reference, legacy three-digit season/episode codes use their last two digits "
+            "unless those digits are 00. Blank episode values warn."
         )
     return "No field-specific syntax transform beyond blank/null handling and source priority rules."
 

@@ -42,6 +42,26 @@ class ReleaseMetadataTests(TestCase):
             with self.assertRaises(AssertionError):
                 verify(folder)
 
+    def test_mac_only_release_retains_other_platform_versions(self):
+        import hashlib
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'downloads').mkdir()
+            (root / 'downloads' / artifact_specs('1.3.0')[0][3]).write_bytes(b'new mac')
+            old_record = dict(version='1.2.0', os='windows', arch='x64', format='zip',
+                              url='https://example.com/windows.zip', sha256=hashlib.sha256(b'old windows').hexdigest())
+            (root / 'sweet-suite-release.json').write_text(json.dumps(
+                dict(schemaVersion=1, appId=release.APP_ID, downloads=[old_record])))
+            def response(url, **kwargs):
+                stream = io.BytesIO(b'old windows' if url.endswith('windows.zip') else b'new mac')
+                stream.url = url
+                return stream
+            with patch('generate_sweet_suite_manifest.release_version', return_value='1.3.0'), patch('generate_sweet_suite_manifest.urlopen', side_effect=response):
+                manifest = generate(root, 'https://example.com', ['macos'])
+            self.assertEqual(manifest['downloads'][0], old_record)
+            self.assertEqual(manifest['downloads'][1]['version'], '1.3.0')
+            self.assertEqual(manifest['downloads'][1]['os'], 'macos')
+
     def test_manifest_requires_matching_published_bytes(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

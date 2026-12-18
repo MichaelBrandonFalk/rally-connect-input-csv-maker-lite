@@ -83,6 +83,36 @@ class MapperTests(TestCase):
 
         self.assertEqual(rows[0]["episodeAirOrder"], 4)
 
+    def test_reference_confirms_season_prefix_for_episode_orders_of_any_length(self) -> None:
+        fields = [TargetField("episodeAirOrder", "episodeAirOrder", 1)]
+        cases = [(1, 1, 101), (1, 99, 199), (1, 100, 1100), (1, 101, 1101),
+                 (1, 144, 1144), (2, 100, 2100), (10, 144, 10144), (1, 1000, 11000)]
+        for season, episode, encoded in cases:
+            with self.subTest(season=season, episode=episode):
+                for alias in ("Episode #", "Product code"):
+                    rows, _ = map_records(
+                        [{alias: str(encoded), "External reference": f"ShowS{season:02d}E{episode:02d}"}],
+                        fields, load_mapping_rules(), validate=False,
+                    )
+                    self.assertEqual(rows[0]["episodeAirOrder"], episode)
+
+    def test_plain_triple_digit_episode_is_preserved_when_reference_confirms_it(self) -> None:
+        fields = [TargetField("episodeAirOrder", "episodeAirOrder", 1)]
+        for episode in (100, 101, 144, 999, 1100):
+            with self.subTest(episode=episode):
+                rows, _ = map_records(
+                    [{"Episode #": episode, "External reference": f"ShowS01E{episode}"}],
+                    fields, load_mapping_rules(), validate=False,
+                )
+                self.assertEqual(rows[0]["episodeAirOrder"], episode)
+
+    def test_conflicting_episode_and_reference_are_not_guessed(self) -> None:
+        rows, _ = map_records(
+            [{"Episode #": 1100, "External reference": "ShowS01E101"}],
+            [TargetField("episodeAirOrder", "episodeAirOrder", 1)], load_mapping_rules(), validate=False,
+        )
+        self.assertEqual(rows[0]["episodeAirOrder"], 1100)
+
     def test_maps_on_demand_content_categories_like_category(self) -> None:
         fields = [
             TargetField("titleKeywords", "titleKeywords", 1),

@@ -8,7 +8,7 @@ from unittest import TestCase
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from rally_connect_input_csv_maker.mapper import TargetField
+from rally_connect_input_csv_maker.mapper import TargetField, load_mapping_rules, map_records
 from rally_connect_input_csv_maker.metadata_smart_sheet import (
     apply_metadata_smart_sheet,
     load_metadata_smart_sheet_store,
@@ -16,6 +16,29 @@ from rally_connect_input_csv_maker.metadata_smart_sheet import (
 
 
 class MetadataSmartSheetTests(TestCase):
+    def test_podcast_children_match_after_whats_on_episode_99(self) -> None:
+        fields = _fields(["assetNameSDVI", "contentType", "idSku", "vodSeriesId (SKU)",
+                          "seasonNumber", "episodeAirOrder", "descriptionShort"])
+        parent_sku = "471f70d2-daaf-50c0-b0e4-dd705debecf4"
+        records = [{"External reference": "Show", "Content type": "Parent series", "VOD ID SKU": parent_sku}]
+        for episode in (99, 100, 101, 144):
+            records.append({"External reference": f"ShowS01E{episode}", "Content type": "Episode",
+                            "Season": 1, "Episode #": f"1{episode}", "series newsku": parent_sku})
+        rows, _ = map_records(records, fields, load_mapping_rules(), validate=False)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir) / "metadata.csv"
+            source.write_text(
+                "Type,New SKU,Title,Series,Season,Episode,Short Description [110 Characters]\n"
+                f"PODCAST,{parent_sku},Show,Show,,,Parent\n"
+                + "".join(f"EPISODE,,Episode {episode},Show,1,{episode},Exact episode {episode}\n" for episode in (99, 100, 101, 144)),
+                encoding="utf-8",
+            )
+            matches = apply_metadata_smart_sheet(rows, fields, load_metadata_smart_sheet_store([source]))
+        self.assertEqual(len(matches), 5)
+        for row, episode in zip(rows[1:], (99, 100, 101, 144)):
+            self.assertEqual(row["episodeAirOrder"], episode)
+            self.assertEqual(row["descriptionShort"], f"Exact episode {episode}")
+
     def test_external_id_match_overwrites_only_allowed_fields(self) -> None:
         fields = _fields(
             [

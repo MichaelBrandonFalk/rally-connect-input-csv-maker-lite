@@ -25,12 +25,27 @@ def digest_stream(handle):
     return digest.hexdigest()
 
 
-def generate(downloads_root, base_url):
+def generate(downloads_root, base_url, platforms=None):
     if urlparse(base_url).scheme != 'https':
         raise ValueError('Public downloads require HTTPS')
     version = release_version()
     records = []
+    if platforms:
+        previous = json.loads((downloads_root / 'sweet-suite-release.json').read_text())
+        if previous.get('schemaVersion') != 1 or previous.get('appId') != APP_ID:
+            raise ValueError('Cannot merge a manifest for another schema or app')
+        for record in previous['downloads']:
+            if record['os'] in platforms:
+                continue
+            if urlparse(record['url']).scheme != 'https':
+                raise ValueError('Retained downloads require HTTPS')
+            with urlopen(record['url'], timeout=180) as response:
+                if urlparse(response.url).scheme != 'https' or digest_stream(response) != record['sha256']:
+                    raise ValueError(f"Retained published bytes differ: {record['url']}")
+            records.append(record)
     for os_name, arch, fmt, name in artifact_specs(version):
+        if platforms and os_name not in platforms:
+            continue
         path = downloads_root / 'downloads' / name
         with path.open('rb') as handle:
             checksum = digest_stream(handle)
@@ -49,8 +64,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--downloads-root', type=Path, required=True)
     parser.add_argument('--base-url', default='https://michaelbrandonfalk.github.io/rally-connect-input-csv-maker-lite-downloads/')
+    parser.add_argument('--os', choices=['macos', 'windows', 'linux'], action='append',
+                        help='Publish selected platforms; reverify and retain other existing records.')
     args = parser.parse_args()
-    manifest = generate(args.downloads_root, args.base_url)
+    manifest = generate(args.downloads_root, args.base_url, args.os)
     target = args.downloads_root / 'sweet-suite-release.json'
     target.write_text(json.dumps(manifest, indent=2) + '\n')
     print(target)
